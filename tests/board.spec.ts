@@ -54,3 +54,8 @@ test.describe('Authentication', () => {
     ).toBeVisible();
   });
 });
+
+test.describe('Login failure scenarios', () => { 
+
+  console.log('Running login failure scenarios...');
+});
