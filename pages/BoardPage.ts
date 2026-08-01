@@ -35,17 +35,20 @@ export class BoardPage {
 
   /** The column container whose heading matches the given name. */
   getColumn(columnName: string): Locator {
-    // Heading text may include a task count, e.g. "To Do (3)" — match on prefix.
-    return this.page
-      .locator('h2', { hasText: new RegExp(`^${escapeRegex(columnName)}`) })
-      .locator('..');
+    // Heading text may include a task count, e.g. "To Do (3)", so a plain
+    // substring match is intentional. `has: <direct-child locator>` finds
+    // the element whose immediate child is that heading, i.e. the column
+    // container itself — no assumption about the container's tag name.
+    const heading = this.page.locator('> h2').filter({ hasText: columnName });
+    return this.page.locator('*', { has: heading });
   }
 
   /** The card (container) with the given title, scoped to a column. */
   getCard(columnName: string, taskTitle: string): Locator {
-    return this.getColumn(columnName)
-      .locator('h3', { hasText: new RegExp(`^${escapeRegex(taskTitle)}$`) })
-      .locator('..');
+    // Exact match, so one task title can't accidentally match another
+    // that merely starts with the same text.
+    const heading = this.page.locator('> h3').filter({ hasText: exactly(taskTitle) });
+    return this.getColumn(columnName).locator('*', { has: heading });
   }
 
   /** Assert the task exists in the expected column. */
@@ -72,7 +75,8 @@ export class BoardPage {
   }
 }
 
-/** Escape user-provided strings before embedding them in a RegExp. */
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A pattern that matches `text` in full, not merely as a substring. */
+function exactly(text: string): RegExp {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped}$`);
 }

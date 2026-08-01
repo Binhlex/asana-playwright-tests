@@ -8,8 +8,7 @@ const data = testData as TestData;
 
 type Fixtures = {
   loginPage: LoginPage;
-  /** A BoardPage on an already-authenticated session. */
-  boardPage: BoardPage;
+  boardPage: BoardPage; /** A BoardPage on an already-authenticated session. */
 };
 
 /**
