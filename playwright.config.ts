@@ -6,7 +6,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: [
+    ['html', { open: 'never' }],
+    ['list'],
+    ['@flakiness/playwright', { flakinessProject: 'binhlex/asana-playwright-tests' }]
+  ],
   use: {
     baseURL: 'https://create-asana-like-pr-39y5.bolt.host',
     trace: 'on-first-retry',
